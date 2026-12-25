@@ -179,7 +179,13 @@ def _run_hub_cli(argv: list[str]) -> int:
     if args.config is not None:
         cfg = dict(load_job_config(args.config))
 
-    engine = args.engine or cfg.pop("engine", None)
+    cfg_engine = cfg.pop("engine", None)
+    cfg_out_dir = cfg.pop("out_dir", None)
+    cfg_weights_dir = cfg.pop("weights_dir", None)
+    cfg_precision = cfg.pop("precision", "fast")
+    cfg_dry_run = cfg.pop("dry_run", False)
+
+    engine = args.engine or cfg_engine
     if not engine:
         ap.error(
             "Provide --engine (vprot-rfantibody, vprot-boltzgen, vprot-bindcraft2, vprot-germinal, vprot-germinal-multi, "
@@ -188,20 +194,20 @@ def _run_hub_cli(argv: list[str]) -> int:
         )
     canonical_engine = normalize_engine_name(str(engine))
 
-    out_dir = args.out_dir or cfg.pop("out_dir", None)
+    out_dir = args.out_dir or cfg_out_dir
     if not out_dir:
         ap.error("Provide --out-dir or set 'out_dir' in --config.")
 
-    weights_dir = args.weights_dir or cfg.pop("weights_dir", None)
+    weights_dir = args.weights_dir or cfg_weights_dir
 
     if args.exact:
         precision = "exact"
     elif args.fast:
         precision = "fast"
     else:
-        precision = str(cfg.pop("precision", "fast"))
+        precision = str(cfg_precision)
 
-    dry_run = bool(args.dry_run or cfg.pop("dry_run", False))
+    dry_run = bool(args.dry_run or cfg_dry_run)
 
     # Merge engine kwargs from config, then let explicit CLI flags win
     kwargs: dict[str, Any] = dict(cfg)

@@ -569,6 +569,7 @@ class ModelPool:
                         slot.loaded = False
                         slot.worker = None
                         slot.measured_vram_mb = 0.0
+                        slot.in_flight = 0
                         slot.generation += 1
                     need_mb = slot.spec.estimated_vram_mb
                     slot.loading = True
